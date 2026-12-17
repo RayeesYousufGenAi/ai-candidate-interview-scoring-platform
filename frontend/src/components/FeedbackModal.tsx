@@ -79,18 +79,42 @@ export function FeedbackModal({ submission, loading, error, onClose }: FeedbackM
               <div className="score-box">
                 <span>Communication</span>
                 <strong>{submission.scores.communication} / 5</strong>
+                <div className="score-bar" aria-hidden="true">
+                  <div
+                    className="score-bar-fill"
+                    style={{ width: `${(submission.scores.communication / 5) * 100}%` }}
+                  />
+                </div>
               </div>
               <div className="score-box">
                 <span>Technical Ability</span>
                 <strong>{submission.scores.technicalAbility} / 5</strong>
+                <div className="score-bar" aria-hidden="true">
+                  <div
+                    className="score-bar-fill"
+                    style={{ width: `${(submission.scores.technicalAbility / 5) * 100}%` }}
+                  />
+                </div>
               </div>
               <div className="score-box">
                 <span>Problem-Solving</span>
                 <strong>{submission.scores.problemSolving} / 5</strong>
+                <div className="score-bar" aria-hidden="true">
+                  <div
+                    className="score-bar-fill"
+                    style={{ width: `${(submission.scores.problemSolving / 5) * 100}%` }}
+                  />
+                </div>
               </div>
-              <div className="score-box">
+              <div className="score-box score-box-highlight">
                 <span>Overall Fit</span>
                 <strong>{submission.scores.overallFit} / 5</strong>
+                <div className="score-bar" aria-hidden="true">
+                  <div
+                    className="score-bar-fill"
+                    style={{ width: `${(submission.scores.overallFit / 5) * 100}%` }}
+                  />
+                </div>
               </div>
             </div>
 

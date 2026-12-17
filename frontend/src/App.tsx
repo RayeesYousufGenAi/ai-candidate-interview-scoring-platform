@@ -90,23 +90,30 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="header">
-        <div>
-          <h1>Antigravity Interview Scoring Platform</h1>
-          <p className="muted">
-            Structured LLM evaluation &amp; human-in-the-loop review dashboard
-          </p>
-        </div>
-        {health && (
-          <div className="status-badges">
-            <span className={`badge ${health.database === 'connected' ? 'badge-ok' : 'badge-warn'}`}>
-              DB: {health.database}
-            </span>
-            <span className={`badge ${health.llmConfigured ? 'badge-ok' : 'badge-warn'}`}>
-              LLM: {health.llmProvider} ({health.llmModel})
-            </span>
+      <header className="navbar">
+        <div className="navbar-inner">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">
+              IS
+            </div>
+            <div>
+              <h1>Interview Scoring Platform</h1>
+              <p className="brand-subtitle">
+                Structured LLM evaluation &amp; human-in-the-loop review dashboard
+              </p>
+            </div>
           </div>
-        )}
+          {health && (
+            <div className="status-badges">
+              <span className={`badge ${health.database === 'connected' ? 'badge-ok' : 'badge-warn'}`}>
+                DB: {health.database}
+              </span>
+              <span className={`badge ${health.llmConfigured ? 'badge-ok' : 'badge-warn'}`}>
+                LLM: {health.llmProvider} ({health.llmModel})
+              </span>
+            </div>
+          )}
+        </div>
       </header>
 
       <main className="container">
