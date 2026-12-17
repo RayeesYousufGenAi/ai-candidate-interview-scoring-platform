@@ -39,14 +39,28 @@ Copy `.env.example` to `.env` in the project root and set your LLM credentials:
 cp .env.example .env
 ```
 
+For a **local Ollama** setup (no paid API key required):
+```bash
+brew install ollama
+ollama serve
+ollama pull qwen2.5:1.5b
+```
+Then set in `.env`:
+```env
+LLM_PROVIDER=ollama
+LLM_MODEL=qwen2.5:1.5b
+LLM_BASE_URL=http://127.0.0.1:11434
+LLM_TIMEOUT_MS=60000
+```
+
 Key variables:
 - `PORT=4000`
-- `FRONTEND_ORIGIN=http://localhost:5173` (or `http://127.0.0.1:5173`)
+- `FRONTEND_ORIGIN=http://127.0.0.1:5173` (or `http://localhost:5173`)
 - `MONGODB_URI=mongodb://127.0.0.1:27017/interview_scoring`
 - `LLM_PROVIDER=openai` (`openai` | `anthropic` | `gemini` | `ollama`)
-- `LLM_MODEL=gpt-4o-mini`
-- `LLM_API_KEY=...`
-- `LLM_TIMEOUT_MS=30000`
+- `LLM_MODEL=gpt-4o-mini` (or `qwen2.5:1.5b` for Ollama)
+- `LLM_API_KEY=...` (not required for local Ollama)
+- `LLM_TIMEOUT_MS=60000`
 
 ### 2. Start MongoDB
 
