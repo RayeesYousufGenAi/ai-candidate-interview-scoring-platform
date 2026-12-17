@@ -1,0 +1,13 @@
+Role: Backend Software Engineer (Node.js / TypeScript / Databases)
+
+Interviewer: Welcome! Can you walk me through how you would design an API endpoint that accepts user-submitted text, calls an external LLM, and persists the result in a database?
+
+Candidate (Synthetic): Sure. First, I would validate the incoming request payload on the server using a schema validator like Zod to enforce length limits and required fields before doing any expensive work. Next, I would isolate the LLM call behind a provider adapter with an explicit timeout using AbortController so a slow upstream API does not hang the Express event loop. Because LLM outputs are untrusted, I would request structured JSON output and still run strict schema validation on the parsed JSON before writing anything to MongoDB or PostgreSQL.
+
+Interviewer: What happens if the LLM call succeeds, but the database write fails?
+
+Candidate (Synthetic): I would never return a 201 Created response until the database write actually succeeds. If persistence fails, I would return a 503 Service Unavailable or 500 JSON error distinguishing a database failure from an upstream provider failure, and log only safe metadata—never raw secrets or sensitive transcripts.
+
+Interviewer: How do you handle duplicate submissions if a user double-clicks the submit button?
+
+Candidate (Synthetic): On the frontend, I disable the submit button while the request is in flight and show a clear loading state. On the backend, we can also enforce payload size limits and idempotency keys if needed for retries.
