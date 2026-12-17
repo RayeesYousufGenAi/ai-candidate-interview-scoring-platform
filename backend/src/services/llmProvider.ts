@@ -298,3 +298,31 @@ export class ConfigurableLlmAdapter implements LlmAdapter {
     return { evaluation, model: `${llmProvider}:${llmModel}` };
   }
 }
+
+function normalizeForMatch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[“”"'`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function findUnverifiedEvidence(
+  evaluation: LlmEvaluation,
+  transcript: string
+): string[] {
+  const normalizedTranscript = normalizeForMatch(transcript);
+  const unverified: string[] = [];
+
+  const criteria = Object.values(evaluation.feedback.perCriterion);
+  for (const criterion of criteria) {
+    for (const quote of criterion.evidence) {
+      const normalizedQuote = normalizeForMatch(quote);
+      if (normalizedQuote.length > 0 && !normalizedTranscript.includes(normalizedQuote)) {
+        unverified.push(quote);
+      }
+    }
+  }
+
+  return unverified;
+}

@@ -22,14 +22,33 @@ export function SubmissionsTable({
   onViewFeedback,
 }: SubmissionsTableProps) {
   const [search, setSearch] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return submissions;
-    return submissions.filter((s) =>
-      (s.candidateName || 'Anonymous').toLowerCase().includes(q)
-    );
-  }, [submissions, search]);
+    const fromMs = fromDate ? new Date(`${fromDate}T00:00:00`).getTime() : null;
+    const toMs = toDate ? new Date(`${toDate}T23:59:59.999`).getTime() : null;
+
+    return submissions.filter((s) => {
+      const nameMatch =
+        !q || (s.candidateName || 'Anonymous').toLowerCase().includes(q);
+      if (!nameMatch) return false;
+
+      const createdMs = new Date(s.createdAt).getTime();
+      if (fromMs !== null && createdMs < fromMs) return false;
+      if (toMs !== null && createdMs > toMs) return false;
+      return true;
+    });
+  }, [submissions, search, fromDate, toDate]);
+
+  const hasFilters = Boolean(search.trim() || fromDate || toDate);
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setFromDate('');
+    setToDate('');
+  };
 
   const handleExportCsv = () => {
     const header = [
@@ -73,12 +92,39 @@ export function SubmissionsTable({
         </div>
         <div className="table-controls">
           <input
+            id="candidateFilter"
+            name="candidateFilter"
             type="search"
             aria-label="Filter by candidate name"
             placeholder="Filter by candidate..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <input
+            id="fromDateFilter"
+            name="fromDateFilter"
+            type="date"
+            aria-label="From date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+          />
+          <input
+            id="toDateFilter"
+            name="toDateFilter"
+            type="date"
+            aria-label="To date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+          />
+          {hasFilters && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleClearFilters}
+            >
+              Clear
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-secondary"
@@ -98,7 +144,11 @@ export function SubmissionsTable({
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="muted">No evaluations found yet. Submit a transcript above to begin.</p>
+        <p className="muted">
+          {hasFilters
+            ? 'No evaluations match the active filters.'
+            : 'No evaluations found yet. Submit a transcript above to begin.'}
+        </p>
       )}
 
       {!loading && filtered.length > 0 && (

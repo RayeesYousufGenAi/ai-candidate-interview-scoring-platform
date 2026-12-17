@@ -106,6 +106,7 @@ body {
 
 input[type='text'],
 input[type='search'],
+input[type='date'],
 textarea {
   width: 100%;
   padding: 10px 12px;
@@ -113,6 +114,47 @@ textarea {
   border-radius: 6px;
   font: inherit;
   background: #fff;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.char-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.loading-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e40af;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #93c5fd;
+  border-top-color: #1d4ed8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 textarea {
@@ -190,12 +232,33 @@ textarea {
 
 .table-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
 .table-controls input[type='search'] {
-  width: 220px;
+  width: 200px;
+}
+
+.table-controls input[type='date'] {
+  width: 150px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 16px 12px 36px;
+  }
+
+  .table-controls,
+  .table-controls input[type='search'],
+  .table-controls input[type='date'] {
+    width: 100%;
+  }
+
+  .modal-content {
+    padding: 14px;
+  }
 }
 
 .table-wrap {

@@ -4,7 +4,11 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { SubmissionModel } from '../src/models/Submission.js';
 import { AppError } from '../src/services/errors.js';
-import { parseAndValidateModelJson, type LlmAdapter } from '../src/services/llmProvider.js';
+import {
+  findUnverifiedEvidence,
+  parseAndValidateModelJson,
+  type LlmAdapter,
+} from '../src/services/llmProvider.js';
 
 const MONGODB_URI =
   process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/interview_scoring_test';
@@ -79,6 +83,20 @@ describe('parseAndValidateModelJson', () => {
   });
 });
 
+describe('findUnverifiedEvidence', () => {
+  it('returns empty array when all evidence quotes exist in transcript', () => {
+    const transcript =
+      'Walked through validation, timeouts, and persistence order. Mentioned AbortController timeouts and schema validation. Never return 201 until DB write succeeds. Addressed duplicate clicks and safe logging.';
+    expect(findUnverifiedEvidence(validEvaluation, transcript)).toEqual([]);
+  });
+
+  it('flags evidence quotes not present in the original transcript', () => {
+    const transcript = 'Candidate discussed basic REST APIs.';
+    const unverified = findUnverifiedEvidence(validEvaluation, transcript);
+    expect(unverified.length).toBeGreaterThan(0);
+  });
+});
+
 describe('API endpoints', () => {
   it('GET /api/health returns service readiness without secrets', async () => {
     const app = createApp();
@@ -101,6 +119,26 @@ describe('API endpoints', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_INPUT');
+    expect(mockAdapter.evaluateTranscript).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/submissions rejects whitespace-only and oversized transcripts', async () => {
+    const mockAdapter: LlmAdapter = {
+      evaluateTranscript: vi.fn(),
+    };
+    const app = createApp(mockAdapter);
+
+    const wsRes = await request(app)
+      .post('/api/submissions')
+      .send({ transcript: '   \n\t   ' });
+    expect(wsRes.status).toBe(400);
+    expect(wsRes.body.error.code).toBe('INVALID_INPUT');
+
+    const hugeRes = await request(app)
+      .post('/api/submissions')
+      .send({ transcript: 'a'.repeat(100_005) });
+    expect(hugeRes.status).toBe(400);
+    expect(hugeRes.body.error.code).toBe('INVALID_INPUT');
     expect(mockAdapter.evaluateTranscript).not.toHaveBeenCalled();
   });
 

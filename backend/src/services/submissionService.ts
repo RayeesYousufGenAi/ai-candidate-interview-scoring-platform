@@ -6,7 +6,7 @@ import {
   type LlmEvaluation,
 } from '../schemas/submission.js';
 import { AppError } from './errors.js';
-import type { LlmAdapter } from './llmProvider.js';
+import { findUnverifiedEvidence, type LlmAdapter } from './llmProvider.js';
 
 export interface SubmissionSummary {
   id: string;
@@ -73,12 +73,24 @@ export class SubmissionService {
     const { candidateName, transcript } = parsed.data;
     const { evaluation, model } = await this.llmAdapter.evaluateTranscript(transcript);
 
+    const unverifiedQuotes = findUnverifiedEvidence(evaluation, transcript);
+    const limitations =
+      unverifiedQuotes.length > 0
+        ? [
+            ...evaluation.feedback.limitations,
+            `Evidence verification notice: ${unverifiedQuotes.length} quoted item(s) did not match the transcript verbatim and require human verification.`,
+          ]
+        : evaluation.feedback.limitations;
+
     try {
       const created = await SubmissionModel.create({
         candidateName,
         transcript,
         scores: evaluation.scores,
-        feedback: evaluation.feedback,
+        feedback: {
+          ...evaluation.feedback,
+          limitations,
+        },
         model,
         rubricVersion: RUBRIC_VERSION,
         createdAt: new Date(),

@@ -8,13 +8,13 @@ A full-stack MVP that evaluates synthetic interview transcripts using a configur
 
 ## Architecture
 
-- **Frontend (`frontend/`)**: React 19 + TypeScript + Vite single-page application (`http://127.0.0.1:5173`) with `.txt` upload/paste form, duplicate-click protection, validation/loading/error/success states, candidate search filter, CSV export with formula-injection neutralization, and an accessible feedback detail modal.
+- **Frontend (`frontend/`)**: React 19 + TypeScript + Vite single-page application (`http://127.0.0.1:5173`) with `.txt` upload/paste form (strict `.txt`, non-empty, max 100 KB file validation; whitespace-only and 10–100,000 character validation; live character count; loading spinner; duplicate-click protection; transcript preservation on error), candidate name & date-range dashboard filters, CSV export with formula-injection neutralization, and an accessible feedback detail modal.
 - **Backend (`backend/`)**: Node.js + Express + TypeScript (`http://127.0.0.1:4000`) with modular layers:
   - `src/config/env.ts` — environment configuration
   - `src/schemas/submission.ts` — Zod input and LLM output validation schemas
   - `src/models/Submission.ts` — Mongoose schema with integer `1–5` constraints and `createdAt` index
   - `src/services/prompt.ts` — exact system prompt and user transcript wrapper
-  - `src/services/llmProvider.ts` — multi-provider adapter (`openai`, `anthropic`, `gemini`, `ollama`) with `AbortController` timeouts and strict JSON validation
+  - `src/services/llmProvider.ts` — multi-provider adapter (`openai`, `anthropic`, `gemini`, `ollama`) with `AbortController` timeouts, strict JSON validation, and `findUnverifiedEvidence` transcript-quote verification
   - `src/services/submissionService.ts` — business logic & persistence
   - `src/controllers/submissionController.ts` & `src/routes/submissions.ts` — REST API endpoints
 - **Database**: MongoDB (`mongodb://127.0.0.1:27017/interview_scoring`).
@@ -135,8 +135,9 @@ cd backend
 npm test
 ```
 
-Test coverage includes:
-- Empty/short transcript rejection (`400 INVALID_INPUT`)
+Test coverage (13 tests) includes:
+- Empty, whitespace-only, short, and oversized (`> 100,000` chars) transcript rejection (`400 INVALID_INPUT`)
+- Verbatim transcript evidence verification (`findUnverifiedEvidence`) flagging unverified quotes in `limitations`
 - Valid submission persistence & newest-first listing (`201`, `GET /api/submissions`, `GET /api/submissions/:id`)
 - Integer `1–5` score validation and rejection of `0`, `6`, `3.5`, and malformed JSON (`502 INVALID_MODEL_OUTPUT`)
 - Upstream provider failure (`502 PROVIDER_ERROR`, no DB write)
